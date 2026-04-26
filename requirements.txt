@@ -1,0 +1,33 @@
+# ============================================================================
+# Requirements — AI-Based Career Advisor Using Logical Personality Reasoning
+# Course: Artificial Intelligence (15B17CI574), JIIT Noida
+# Authors: Swastik Prakash (9923103283), Pawni Jain (9923103048)
+# ============================================================================
+
+# --- Runtime Dependency ---
+# SWI-Prolog >= 8.0 (tested on 10.0.2)
+# Download: https://www.swi-prolog.org/Download.html
+
+# --- SWI-Prolog Built-in Libraries Used (no extra install needed) ---
+# library(http/thread_httpd)       — Multi-threaded HTTP server
+# library(http/http_dispatch)      — URL route dispatching
+# library(http/http_json)          — JSON read/write for API endpoints
+# library(http/http_parameters)    — HTTP parameter parsing
+# library(http/html_write)         — HTML generation utilities
+# library(http/http_files)         — Static file serving
+# library(http/http_cors)          — Cross-Origin Resource Sharing
+
+# --- Frontend (served by Prolog, no install needed) ---
+# Google Fonts (loaded via CDN in frontend.html):
+#   - Space Mono (monospace, headings)
+#   - Crimson Pro (serif, body text)
+
+# --- No Python / Node.js / npm dependencies ---
+# The entire backend is SWI-Prolog. The frontend is a single HTML file
+# with inline CSS and JavaScript, served directly by Prolog's HTTP server.
+
+# --- How to Run ---
+# 1. Install SWI-Prolog from the link above
+# 2. cd career_advisor
+# 3. swipl career_advisor.pl
+# 4. Open http://localhost:8080 in your browser

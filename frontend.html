@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Intelligence System — AI Career Advisor</title>
+<meta name="description" content="AI-powered career recommendation using Prolog backward chaining inference engine">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Crimson+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0f1e;--bg2:#111827;--bg3:#1a2236;--cyan:#00f5ff;--gold:#ffd700;--green:#00ff88;--red:#ff4466;--muted:#6b7280;--text:#e5e7eb;--white:#fff}
+body{font-family:'Crimson Pro',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Space Mono',monospace}
+
+/* Animated background grid */
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;
+background:linear-gradient(rgba(0,245,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,245,255,.03) 1px,transparent 1px);
+background-size:60px 60px;pointer-events:none;z-index:0}
+
+.container{max-width:900px;margin:0 auto;padding:20px;position:relative;z-index:1}
+.screen{display:none;animation:fadeIn .6s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{text-shadow:0 0 10px rgba(0,245,255,.5)}50%{text-shadow:0 0 30px rgba(0,245,255,.8),0 0 60px rgba(0,245,255,.3)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes barGrow{from{width:0}to{width:var(--w)}}
+
+/* WELCOME SCREEN */
+#welcome{text-align:center;padding-top:12vh}
+#welcome h1{font-size:2.6rem;color:var(--cyan);animation:pulse 3s infinite;margin-bottom:12px;letter-spacing:2px}
+#welcome .subtitle{font-size:1.15rem;color:var(--gold);font-family:'Space Mono',monospace;margin-bottom:30px}
+#welcome .desc{font-size:1.1rem;color:var(--muted);max-width:600px;margin:0 auto 20px;line-height:1.7}
+.badge{display:inline-block;background:var(--bg3);border:1px solid rgba(0,245,255,.2);border-radius:20px;padding:6px 16px;margin:4px;font-size:.85rem;color:var(--cyan);font-family:'Space Mono',monospace}
+#welcome .badges{margin:25px 0 40px}
+.btn{font-family:'Space Mono',monospace;padding:14px 36px;border:2px solid var(--cyan);background:transparent;color:var(--cyan);font-size:1rem;border-radius:8px;cursor:pointer;transition:all .3s;letter-spacing:1px}
+.btn:hover{background:var(--cyan);color:var(--bg);box-shadow:0 0 30px rgba(0,245,255,.4)}
+.btn-gold{border-color:var(--gold);color:var(--gold)}
+.btn-gold:hover{background:var(--gold);color:var(--bg);box-shadow:0 0 30px rgba(255,215,0,.4)}
+.credits{margin-top:50px;font-size:.85rem;color:var(--muted);line-height:1.8}
+.credits strong{color:var(--text)}
+
+/* QUESTIONS SCREEN */
+#questions .progress-wrap{background:var(--bg3);border-radius:20px;height:8px;margin-bottom:30px;overflow:hidden}
+#questions .progress-bar{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));border-radius:20px;transition:width .4s ease}
+#questions .progress-text{text-align:center;font-family:'Space Mono',monospace;color:var(--muted);font-size:.9rem;margin-bottom:10px}
+.q-card{background:var(--bg2);border:1px solid rgba(0,245,255,.15);border-radius:16px;padding:40px 30px;text-align:center;animation:slideUp .5s ease}
+.q-card .q-num{font-family:'Space Mono',monospace;color:var(--gold);font-size:.85rem;margin-bottom:15px}
+.q-card .q-text{font-size:1.35rem;line-height:1.6;margin-bottom:35px;color:var(--white)}
+.q-btns{display:flex;gap:16px;justify-content:center}
+.q-btns .btn{min-width:120px}
+.btn-yes{border-color:var(--green);color:var(--green)}
+.btn-yes:hover{background:var(--green);color:var(--bg);box-shadow:0 0 25px rgba(0,255,136,.3)}
+.btn-no{border-color:var(--red);color:var(--red)}
+.btn-no:hover{background:var(--red);color:var(--white);box-shadow:0 0 25px rgba(255,68,102,.3)}
+.traits-sidebar{margin-top:25px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.trait-chip{background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.3);color:var(--green);padding:5px 14px;border-radius:20px;font-size:.8rem;font-family:'Space Mono',monospace;animation:fadeIn .3s ease}
+#analyzeBtn{margin-top:30px;display:none}
+
+/* RESULTS SCREEN */
+#results h2{text-align:center;color:var(--gold);font-size:1.8rem;margin-bottom:8px}
+#results .results-sub{text-align:center;color:var(--muted);margin-bottom:30px;font-size:1rem}
+.career-card{background:var(--bg2);border:1px solid rgba(255,215,0,.15);border-radius:16px;padding:28px;margin-bottom:20px;animation:slideUp .5s ease;animation-fill-mode:both}
+.career-card:nth-child(2){animation-delay:.1s}.career-card:nth-child(3){animation-delay:.2s}
+.career-card .rank-badge{display:inline-block;background:linear-gradient(135deg,var(--gold),#ff8c00);color:var(--bg);font-family:'Space Mono',monospace;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:12px;margin-bottom:10px}
+.career-card h3{color:var(--gold);font-size:1.4rem;margin-bottom:6px}
+.career-card .meta{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-bottom:12px}
+.career-card .meta span{display:flex;align-items:center;gap:5px}
+.score-bar-wrap{background:var(--bg3);border-radius:10px;height:10px;margin:12px 0;overflow:hidden}
+.score-bar{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--cyan),var(--gold));animation:barGrow 1s ease forwards}
+.career-card .desc{color:var(--text);line-height:1.6;font-size:1rem;margin:12px 0}
+.career-card .traits-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.t-match{background:rgba(0,255,136,.12);border:1px solid rgba(0,255,136,.3);color:var(--green);padding:4px 12px;border-radius:14px;font-size:.78rem;font-family:'Space Mono',monospace}
+.t-miss{background:rgba(255,68,102,.1);border:1px solid rgba(255,68,102,.25);color:var(--red);padding:4px 12px;border-radius:14px;font-size:.78rem;font-family:'Space Mono',monospace;opacity:.7}
+.career-card .expl{background:var(--bg3);border-left:3px solid var(--cyan);padding:12px 16px;border-radius:0 8px 8px 0;margin-top:12px;font-size:.95rem;color:var(--text);line-height:1.5}
+.results-actions{text-align:center;margin-top:30px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.loading{text-align:center;padding:60px;color:var(--cyan);font-family:'Space Mono',monospace;font-size:1.1rem}
+.loading::after{content:'';display:block;width:40px;height:40px;margin:20px auto;border:3px solid var(--bg3);border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media(max-width:600px){
+#welcome h1{font-size:1.6rem}
+.q-card .q-text{font-size:1.1rem}
+.career-card{padding:20px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- SCREEN 1: WELCOME -->
+<div id="welcome" class="screen active">
+<h1>Career Intelligence System</h1>
+<p class="subtitle">&#9670; Powered by Prolog Inference Engine &#9670;</p>
+<p class="desc">This system uses <strong>backward chaining</strong> over a symbolic knowledge base to analyze your personality traits and recommend careers with full logical explanations.</p>
+<p class="desc">Answer 15 questions about your personality. The Prolog engine will match your traits against career rules defined as <strong>Horn clauses</strong> — pure symbolic AI, no black box.</p>
+<div class="badges">
+<span class="badge">Backward Chaining</span>
+<span class="badge">Horn Clauses</span>
+<span class="badge">Knowledge Base</span>
+<span class="badge">Explainable AI</span>
+<span class="badge">15 Careers</span>
+</div>
+<button class="btn" onclick="startAssessment()">&#9654; Begin Assessment</button>
+<div class="credits">
+<strong>AI Course Project — 15B17CI574</strong><br>
+Swastik Prakash (9923103283) &bull; Pawni Jain (9923103048)<br>
+Submitted to: Dr. Ayushi Pandey &bull; JIIT Noida
+</div>
+</div>
+
+<!-- SCREEN 2: QUESTIONS -->
+<div id="questions" class="screen">
+<p class="progress-text" id="progressText">Question 1 of 15</p>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+<div id="questionCard" class="q-card">
+<p class="q-num" id="qNum">TRAIT: —</p>
+<p class="q-text" id="qText">Loading...</p>
+<div class="q-btns">
+<button class="btn btn-yes" onclick="answerQuestion(true)">&#10003; Yes</button>
+<button class="btn btn-no" onclick="answerQuestion(false)">&#10007; No</button>
+</div>
+</div>
+<div class="traits-sidebar" id="selectedTraits"></div>
+<div style="text-align:center"><button class="btn btn-gold" id="analyzeBtn" onclick="analyzeCareer()">&#9889; Analyze My Career</button></div>
+</div>
+
+<!-- SCREEN 3: RESULTS -->
+<div id="results" class="screen">
+<h2>&#127942; Your Career Matches</h2>
+<p class="results-sub" id="resultsSub">Based on your personality profile</p>
+<div id="careerResults"></div>
+<div class="results-actions">
+<button class="btn" onclick="retake()">&#8634; Retake Assessment</button>
+<button class="btn btn-gold" onclick="exportResults()">&#128196; Export Results</button>
+</div>
+</div>
+
+</div>
+
+<script>
+let questions=[], currentQ=0, selectedTraits=[], resultsData=null;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function startAssessment(){
+  showScreen('questions');
+  try{
+    const r=await fetch('/api/questions');
+    const d=await r.json();
+    questions=d.questions;
+    currentQ=0;selectedTraits=[];
+    document.getElementById('selectedTraits').innerHTML='';
+    document.getElementById('analyzeBtn').style.display='none';
+    showQuestion();
+  }catch(e){alert('Error loading questions: '+e.message);}
+}
+
+function showQuestion(){
+  if(currentQ>=questions.length){
+    document.getElementById('questionCard').innerHTML='<p class="q-text" style="color:var(--gold)">All questions answered!</p>';
+    document.getElementById('analyzeBtn').style.display='inline-block';
+    document.getElementById('progressBar').style.width='100%';
+    document.getElementById('progressText').textContent='Complete!';
+    return;
+  }
+  const q=questions[currentQ];
+  const pct=Math.round((currentQ/questions.length)*100);
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressText').textContent=`Question ${currentQ+1} of ${questions.length}`;
+  document.getElementById('qNum').textContent='TRAIT: '+q.trait.replace(/_/g,' ').toUpperCase();
+  document.getElementById('qText').textContent=q.question;
+  // Re-render card with buttons
+  const card=document.getElementById('questionCard');
+  card.style.animation='none';card.offsetHeight;card.style.animation='slideUp .4s ease';
+}
+
+function answerQuestion(yes){
+  if(currentQ>=questions.length)return;
+  if(yes){
+    selectedTraits.push(questions[currentQ].trait);
+    const chip=document.createElement('span');
+    chip.className='trait-chip';
+    chip.textContent=questions[currentQ].trait.replace(/_/g,' ');
+    document.getElementById('selectedTraits').appendChild(chip);
+  }
+  currentQ++;
+  showQuestion();
+}
+
+async function analyzeCareer(){
+  const el=document.getElementById('careerResults');
+  showScreen('results');
+  el.innerHTML='<div class="loading">Running Prolog Inference Engine...</div>';
+  try{
+    const r=await fetch('/api/analyze',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({traits:selectedTraits})
+    });
+    const d=await r.json();
+    resultsData=d;
+    document.getElementById('resultsSub').textContent=
+      `${selectedTraits.length} traits selected · ${d.careers.length} careers matched`;
+    renderResults(d.careers);
+  }catch(e){el.innerHTML='<p style="color:var(--red)">Error: '+e.message+'</p>';}
+}
+
+function fmtTrait(t){return t.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase())}
+
+function renderResults(careers){
+  const el=document.getElementById('careerResults');
+  if(!careers.length){
+    el.innerHTML='<div class="career-card"><h3>No strong matches found</h3><p class="desc">Try selecting more traits for better results.</p></div>';
+    return;
+  }
+  el.innerHTML=careers.map((c,i)=>{
+    const matched=c.matched_traits.map(t=>`<span class="t-match">${fmtTrait(t)}</span>`).join('');
+    const missing=c.missing_traits.map(t=>`<span class="t-miss">${fmtTrait(t)}</span>`).join('');
+    return `<div class="career-card" style="animation-delay:${i*0.08}s">
+      <span class="rank-badge">#${i+1}</span>
+      <h3>${c.name}</h3>
+      <div class="meta">
+        <span>&#128188; ${c.field}</span>
+        <span>&#128176; ${c.salary}</span>
+        <span>&#127919; ${c.score}/${c.total} traits (${c.percentage}%)</span>
+      </div>
+      <div class="score-bar-wrap"><div class="score-bar" style="--w:${c.percentage}%;width:${c.percentage}%"></div></div>
+      <p class="desc">${c.description}</p>
+      <div class="traits-row">${matched}${missing}</div>
+      <div class="expl">&#128300; ${c.explanation}</div>
+    </div>`;
+  }).join('');
+}
+
+async function retake(){
+  try{await fetch('/api/reset');}catch(e){}
+  currentQ=0;selectedTraits=[];resultsData=null;
+  showScreen('welcome');
+}
+
+function exportResults(){
+  if(!resultsData)return;
+  let txt='CAREER INTELLIGENCE SYSTEM — RESULTS\n';
+  txt+='='+ '='.repeat(40)+'\n';
+  txt+=`Traits Selected: ${selectedTraits.map(fmtTrait).join(', ')}\n\n`;
+  resultsData.careers.forEach((c,i)=>{
+    txt+=`#${i+1} ${c.name} (${c.percentage}% match)\n`;
+    txt+=`   Field: ${c.field} | Salary: ${c.salary}\n`;
+    txt+=`   ${c.description}\n`;
+    txt+=`   Matched: ${c.matched_traits.map(fmtTrait).join(', ')}\n`;
+    if(c.missing_traits.length)txt+=`   Missing: ${c.missing_traits.map(fmtTrait).join(', ')}\n`;
+    txt+=`   ${c.explanation}\n\n`;
+  });
+  txt+='Generated by Career Intelligence System (SWI-Prolog)\n';
+  txt+='Swastik Prakash & Pawni Jain — JIIT Noida\n';
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='career_results.txt';a.click();
+}
+</script>
+</body>
+</html>
