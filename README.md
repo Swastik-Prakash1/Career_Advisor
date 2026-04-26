@@ -106,6 +106,4 @@ R = [4-data_scientist, 4-software_engineer, 4-researcher, ...].
 3. **"Backward chaining means Prolog works backwards from the goal"** — it tries to prove `career(X)` by checking trait prerequisites
 4. **"Every recommendation has a logical proof trace"** — use `?- trace, career(data_scientist).` to show step-by-step resolution
 
-## License
 
-Academic project — JIIT Noida, 2026.
